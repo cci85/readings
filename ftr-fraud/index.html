@@ -220,6 +220,81 @@ input[type=range]{width:100%;height:44px;accent-color:#111}
 </div></section>
 
 <style>
+#model{padding-top:0;border-top:0}
+details.adv{border:1px solid var(--line)}
+details.adv>summary{cursor:pointer;padding:18px 22px;font-size:19px;font-weight:500;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.adv>summary::after{content:"＋";font-weight:400}
+details.adv[open]>summary::after{content:"－"}
+details.adv>summary::-webkit-details-marker{display:none}
+.advb{padding:4px 22px 26px}
+.advb h3{margin-top:28px}
+.eq{background:var(--con);padding:14px 18px;font-size:18px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap}
+.eq i{font-family:"Times New Roman",serif}
+.vt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 14px}
+.vt th,.vt td{border-bottom:1px solid var(--con);padding:7px 10px;text-align:left;vertical-align:top}
+.vt th{font-weight:700;white-space:nowrap}
+.dt{border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+.dt th,.dt td{border:1px solid var(--con);padding:5px 9px}
+.dt th{background:var(--con)}
+.warn{border-left:6px solid var(--y);padding:4px 0 4px 14px;margin:12px 0}
+</style>
+<section id="model"><div class="w">
+<details class="adv">
+<summary>進階：模型與變數（想多懂一點的同學再點開）</summary>
+<div class="advb">
+  <p class="warn"><b>先分清楚：</b>立即利益、偵測機率、折現率是<b>理論模型</b>裡的參數，資料裡沒有實際量測。論文的迴歸只量測兩樣東西：語言的 FTR（X）和舞弊（Y），再用理論解釋為什麼 X 會讓 Y 變多。</p>
+
+  <h3>一、理論模型（Eq. 2.1）</h3>
+  <div class="eq"><i>γ</i> ∫ <i>e</i><sup>−<i>δt</i></sup> d<i>P</i>(<i>t</i>) &lt; <i>V</i>　→　舞弊划算</div>
+  <div class="scroll"><table class="vt stack"><thead><tr><th>符號</th><th>名稱</th><th>意思</th></tr></thead><tbody>
+    <tr><td>V</td><td>立即利益（immediate benefit）</td><td>舞弊當下就拿到的好處</td></tr>
+    <tr><td>P(t)</td><td>懲罰（punishment / penalty）</td><td>被抓後在時間 t 才發生的代價：罰款、商譽損失、坐牢、丟工作；dP(t) 是在 t 時點實際受到的懲罰</td></tr>
+    <tr><td>γ</td><td>偵測機率（detection probability）</td><td>舞弊被發現並受罰的機率（0～1）</td></tr>
+    <tr><td>δ</td><td>折現率（discount rate）</td><td>對未來「打折」的程度；愈高，愈不在乎未來</td></tr>
+    <tr><td>e<sup>−δt</sup></td><td>折現因子（discount factor）</td><td>t 年後的 1 元懲罰，現在感覺只值多少</td></tr>
+    <tr><td>強／弱 FTR</td><td>強／弱未來時態參照</td><td>論文假設強 FTR 讓 δ 變高（機制 1、2），弱 FTR 讓 γ 變高（機制 3）</td></tr>
+  </tbody></table></div>
+
+  <h3>二、國家層級迴歸（Eq. 4.1）</h3>
+  <div class="eq"><i>Y<sub>it</sub></i> = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub> <i>StrongFTR<sub>i</sub></i> + <i>Θ X<sub>it</sub></i> + <i>δ<sub>t</sub></i> + <i>λ<sub>f</sub></i> + <i>e<sub>it</sub></i></div>
+  <div class="scroll"><table class="vt stack"><thead><tr><th>符號</th><th>角色</th><th>定義</th></tr></thead><tbody>
+    <tr><td>Y<sub>it</sub></td><td>依變數</td><td>職業舞弊案件數（國家 i、年度 t；每 10 萬人）</td></tr>
+    <tr><td>StrongFTR<sub>i</sub></td><td>主要解釋變數</td><td>未來時態參照強度（國家 i 的主要語言；強＝1、弱＝0，多語國家取平均）</td></tr>
+    <tr><td>X<sub>it</sub></td><td>控制變數</td><td>經濟：GDP 成長率（%）、人均 GDP（千美元）、通膨率（%）、失業率（%）；治理：世界銀行治理指標 WGI 六項（−2.5～2.5）</td></tr>
+    <tr><td>δ<sub>t</sub></td><td>年度固定效果</td><td>year FE。注意：這個 δ 跟理論模型的折現率 δ 是同一個字母，但意思完全不同</td></tr>
+    <tr><td>λ<sub>f</sub></td><td>語系固定效果</td><td>language family FE，只拿同一語系內的國家互相比較</td></tr>
+    <tr><td>β<sub>1</sub></td><td>關鍵係數</td><td>＝ 0.045：同語系、經濟與治理相近的國家中，強 FTR 國家每 10 萬人多約 0.045 件職業舞弊</td></tr>
+  </tbody></table></div>
+  <p>資料長這樣，每一列是一個「國家×年度」，迴歸用人口加權：</p>
+  <div class="scroll"><table class="dt"><thead><tr><th>country</th><th>year</th><th>fraud_rate（Y）</th><th>strong_ftr</th><th>gdp_growth</th><th>gdp_pc</th><th>inflation</th><th>unemp</th><th>ctrl_corrupt</th><th>…其他 WGI</th><th>lang_family</th><th>population</th></tr></thead><tbody>
+    <tr><td>德國</td><td>2018</td><td>0.04</td><td>0</td><td>1.1</td><td>47.9</td><td>1.7</td><td>3.4</td><td>1.8</td><td>…</td><td>Germanic</td><td>82.9</td></tr>
+    <tr><td>法國</td><td>2018</td><td>0.07</td><td>1</td><td>1.9</td><td>41.5</td><td>1.9</td><td>9.0</td><td>1.3</td><td>…</td><td>Romance</td><td>67.0</td></tr>
+    <tr><td>瑞士</td><td>2018</td><td>0.05</td><td>0.67</td><td>2.9</td><td>82.8</td><td>0.9</td><td>4.7</td><td>2.0</td><td>…</td><td>Germanic</td><td>8.5</td></tr>
+  </tbody></table></div>
+  <p>對應方式：fraud_rate 是 Y；strong_ftr 的係數是 β<sub>1</sub>；gdp_growth 到 WGI 各欄是 X；year 產生 δ<sub>t</sub>；lang_family 產生 λ<sub>f</sub>；population 當權重。穩健性檢驗改以國家群聚標準誤（clustered by country），結果不變。</p>
+
+  <h3>三、企業層級迴歸（Eq. 5.1）</h3>
+  <div class="eq"><i>Z<sub>jt</sub></i> = <i>α</i><sub>0</sub> + <i>α</i><sub>1</sub> <i>StrongFTR<sub>j</sub></i> + <i>Φ X<sub>jt</sub></i> + <i>δ<sub>st</sub></i> + <i>λ<sub>f</sub></i> + <i>ε<sub>jt</sub></i></div>
+  <div class="scroll"><table class="vt stack"><thead><tr><th>符號</th><th>角色</th><th>定義</th></tr></thead><tbody>
+    <tr><td>Z<sub>jt</sub></td><td>依變數</td><td>舞弊事件數（企業 j、年度 t；件數），分總舞弊、稅務、會計、貪腐四種，各跑一條迴歸</td></tr>
+    <tr><td>StrongFTR<sub>j</sub></td><td>主要解釋變數</td><td>未來時態參照強度（企業總部所在國的主要語言；強＝1、弱＝0）</td></tr>
+    <tr><td>X<sub>jt</sub></td><td>控制變數</td><td>公司：公司規模（總資產取對數）、虧損（淨利為負＝1）、負債比（總負債／總資產）、有形資產比（固定資產毛額／總資產）、財務寬裕度（現金／固定資產淨額）、營業現金流量（營業現金流／營收）；國家：總部所在國 WGI 六項</td></tr>
+    <tr><td>δ<sub>st</sub></td><td>產業×年度固定效果</td><td>sector × year FE（213 個產業），只拿同產業、同一年的企業互相比較</td></tr>
+    <tr><td>λ<sub>f</sub></td><td>語系固定效果</td><td>language family FE</td></tr>
+    <tr><td>α<sub>1</sub></td><td>關鍵係數</td><td>強 FTR 企業每年多出的事件數：總舞弊 0.086、稅務 0.043、會計 0.006、貪腐 0.027</td></tr>
+  </tbody></table></div>
+  <p>資料長這樣，每一列是一個「企業×年度」：</p>
+  <div class="scroll"><table class="dt"><thead><tr><th>firm</th><th>year</th><th>sector</th><th>hq_country</th><th>total_fraud（Z）</th><th>strong_ftr</th><th>ln_assets</th><th>loss</th><th>leverage</th><th>tangibility</th><th>slack</th><th>cfo_sales</th><th>…WGI</th><th>lang_family</th></tr></thead><tbody>
+    <tr><td>A 公司</td><td>2015</td><td>銀行</td><td>德國</td><td>0</td><td>0</td><td>12.1</td><td>0</td><td>0.91</td><td>0.05</td><td>1.2</td><td>0.10</td><td>…</td><td>Germanic</td></tr>
+    <tr><td>B 公司</td><td>2015</td><td>銀行</td><td>英國</td><td>2</td><td>1</td><td>11.8</td><td>1</td><td>0.89</td><td>0.04</td><td>0.9</td><td>0.06</td><td>…</td><td>Germanic</td></tr>
+    <tr><td>C 公司</td><td>2016</td><td>製藥</td><td>西班牙</td><td>1</td><td>1</td><td>9.4</td><td>0</td><td>0.55</td><td>0.60</td><td>3.1</td><td>0.15</td><td>…</td><td>Romance</td></tr>
+  </tbody></table></div>
+  <p style="margin:0">對應方式：sector 和 year 合起來產生 δ<sub>st</sub>，所以 A、B 兩家同業同年的銀行會被直接比較；lang_family 產生 λ<sub>f</sub>。穩健性檢驗改以產業×年度群聚標準誤，結果不變。</p>
+</div>
+</details>
+</div></section>
+
+<style>
 .res{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
 @media(max-width:860px){.res{grid-template-columns:minmax(0,1fr)}}
 .huge{font-size:clamp(56px,9vw,96px);font-weight:500;line-height:1;margin:8px 0}

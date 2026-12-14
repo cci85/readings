@@ -192,6 +192,12 @@ input[type=range]{width:100%;height:44px;accent-color:#111}
 .kp b{display:block;font-size:30px;font-weight:500;color:var(--ink);line-height:1.1}
 .dcard ul{margin:0;padding-left:1.2em}
 .dcard li{margin-bottom:6px}
+.src{background:var(--con);padding:16px 18px;margin-top:18px;font-size:15px}
+.src h4{margin:0 0 8px;font-size:16px}
+.src dl{margin:0}
+.src dt{font-weight:700;margin-top:10px}
+.src dt:first-child{margin-top:0}
+.src dd{margin:2px 0 0}
 </style>
 <section id="data"><div class="w">
   <h2>資料：國家和企業兩個層級</h2>
@@ -205,6 +211,16 @@ input[type=range]{width:100%;height:44px;accent-color:#111}
         <li><b>控制變數：</b>經濟表現（GDP 成長率、人均 GDP、通膨、失業率），以及世界銀行的六項治理指標<span class="en">（Worldwide Governance Indicators, WGI）</span>。</li>
         <li><b>FTR 指派方式：</b>依各國主要語言；多語國家取平均值。</li>
       </ul>
+      <div class="src"><h4>資料來源說明</h4><dl>
+        <dt>舞弊資料：ACFE《Report to the Nations》</dt>
+        <dd>國際註冊舞弊稽核師協會（Association of Certified Fraud Examiners, ACFE）從 2012 年起每兩年出版一次。資料來自全球舞弊調查（Global Fraud Survey）：世界各地的註冊舞弊稽核師（Certified Fraud Examiners, CFE）上網填問卷，每人描述一件<b>自己親手調查過</b>的舞弊案，包括手法、誰做的、損失多少、怎麼被發現。論文使用 2012、2014、2016、2018、2020、2022 六期。</dd>
+        <dt>經濟資料：世界銀行《世界發展指標》</dt>
+        <dd>World Development Indicators（WDI），提供人口、GDP 成長率、人均 GDP、通膨率、失業率。</dd>
+        <dt>治理資料：世界銀行《全球治理指標》</dt>
+        <dd>Worldwide Governance Indicators（WGI），彙整各國政府、企業、非營利組織專家的調查與評估，分數 −2.5～2.5，愈高代表治理愈好。</dd>
+        <dt>語言資料：Ethnologue 與 FTR 分類</dt>
+        <dd>先用 Ethnologue 語言資料庫（SIL International）查出各國主要語言，再套用 Lien 和 Zhang（2020）的 FTR 分類；這套分類延續 Chen（2013），源自歐洲科學基金會的語言類型學計畫（EUROTYP）。</dd>
+      </dl></div>
     </div>
     <div class="dcard">
       <h3>企業層級<span class="en">（firm level）</span></h3>
@@ -214,6 +230,17 @@ input[type=range]{width:100%;height:44px;accent-color:#111}
         <li><b>控制變數：</b>公司規模、是否虧損、負債比、有形資產比、財務寬裕度、營業現金流量，以及總部所在國的治理指標。</li>
         <li><b>FTR 指派方式：</b>依<span class="hl">總部所在國</span>的主要語言。</li>
       </ul>
+      <div class="src"><h4>資料來源說明</h4><dl>
+        <dt>舞弊資料一：RepRisk</dt>
+        <dd>專門追蹤企業商業行為與聲譽風險（reputational risk）的資料庫。它從新聞、公開資料和利害關係人（stakeholder）資訊中蒐集與企業有關的負面事件，範圍從輕微的指控，到事故、訴訟都有。</dd>
+        <dt>舞弊資料二：Refinitiv ESG</dt>
+        <dd>為企業的環境、社會、公司治理（Environmental, Social, Governance, ESG）表現評分，並從全球新聞與媒體報導中找出企業的 ESG 爭議事件（controversies）。論文只取會計、稅務、商業倫理、貪腐這幾類爭議。</dd>
+        <dt>公司財務資料：Compustat Global</dt>
+        <dd>全球上市公司的年度財務報表資料，用來計算公司規模、負債比、虧損等控制變數。</dd>
+        <dt>治理資料：世界銀行《全球治理指標》（WGI）</dt>
+        <dd>和國家層級相同，對應到企業總部所在國。</dd>
+      </dl>
+      <p class="note" style="margin:10px 0 0">RepRisk 和 Refinitiv ESG 都透過美國華頓商學院的研究資料平台（Wharton Research Data Services, WRDS）取得。</p></div>
     </div>
   </div>
   <p class="note" style="margin-top:22px">比較方式：國家層級比較「同一語系、經濟與治理條件相近」的國家；企業層級比較「同產業、同一年、同一語系」的企業。這些就是迴歸裡的固定效果<span class="en">（fixed effects）</span>。</p>
